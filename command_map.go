@@ -5,7 +5,6 @@ import (
 	"fmt"
 )
 
-
 func commandMap(cfg *config) error {
 	locationArea, err := cfg.client.GetData(cfg.nextLocationUrl)
 	if err != nil {
@@ -21,7 +20,6 @@ func commandMap(cfg *config) error {
 
 	return nil
 }
-
 
 func commandBmap(cfg *config) error {
 	if cfg.prevLocationUrl == nil {

@@ -1,25 +1,32 @@
-package pokeapi 
+package pokeapi
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
-	"encoding/json"
 )
 
-
-func (c *Client) GetData(pageUrl *string)(locationArea, error) {
+func (c *Client) GetData(pageUrl *string) (locationArea, error) {
 
 	url := baseURL + "/location-area"
 	if pageUrl != nil {
 		url = *pageUrl
 	}
 
-	req, err := http.NewRequest("GET", url , nil)
+	if val, ok := c.cache.Get(url); ok {
+		var location locationArea
+		if err := json.Unmarshal(val, &location); err != nil {
+			return locationArea{}, err
+		}
+		return location, nil
+	}
+
+	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
 		return locationArea{}, err
 	}
 
-	res, err := c.httpClient.Do(req) 
+	res, err := c.httpClient.Do(req)
 	if err != nil {
 		return locationArea{}, err
 	}
@@ -31,10 +38,15 @@ func (c *Client) GetData(pageUrl *string)(locationArea, error) {
 		return locationArea{}, err
 	}
 
+	c.cache.Add(url, body)
+
 	var location locationArea
 	if err := json.Unmarshal(body, &location); err != nil {
 		return locationArea{}, err
 	}
-
 	return location, nil
+}
+
+func (c *Client) GetLocationInfo(pageUrl *string) (LocationInfo, error) {
+	return LocationInfo{}, nil
 }

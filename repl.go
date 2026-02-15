@@ -1,23 +1,25 @@
-package main 
+package main
 
 import (
-	"strings"
-	"fmt"
 	"bufio"
+	"fmt"
 	"os"
+	"strings"
+
 	"github.com/brainarchive/pokedexcli/internal/pokeapi"
 )
 
 type config struct {
-	client pokeapi.Client
+	client          pokeapi.Client
 	nextLocationUrl *string
 	prevLocationUrl *string
+	tempArgs        []string
 }
 
 type cliCommand struct {
-	name string
+	name        string
 	description string
-	callback func(*config) error
+	callback    func(*config) error
 }
 
 func startRepl(cfg *config) {
@@ -38,39 +40,60 @@ func startRepl(cfg *config) {
 			fmt.Print("Unkown command\n")
 			continue
 		} else {
+			cfg.tempArgs = getArgs(cleanText)
 			err := command.callback(cfg)
 			if err != nil {
 				fmt.Println(err)
+				cfg.tempArgs = nil
 			}
+			cfg.tempArgs = nil
 		}
 	}
 }
 
 func cleanInput(text string) []string {
-	return  strings.Fields(strings.ToLower(text))
+	return strings.Fields(strings.ToLower(text))
 }
+
+func getArgs(fields []string) []string {
+	if len(fields) <= 1 {
+		return nil
+	} else {
+		return fields[1:]
+	}
+
+}
+
+// TODO: Create function in config that allows args to be parsed
+// args must be nullable
+// args must reset after each command call in repl.
 
 func getCommands() map[string]cliCommand {
 	return map[string]cliCommand{
 		"exit": {
-			name: "exit",
+			name:        "exit",
 			description: "Exit the Pokedex",
-			callback: commandExit,
+			callback:    commandExit,
 		},
 		"help": {
-			name: "help",
+			name:        "help",
 			description: "Display available commands",
-			callback: commandHelp,
+			callback:    commandHelp,
 		},
 		"map": {
-			name: "map",
+			name:        "map",
 			description: "Display available maps",
-			callback: commandMap,
+			callback:    commandMap,
 		},
 		"bmap": {
-			name: "bmap",
+			name:        "bmap",
 			description: "Display previous maps",
-			callback: commandBmap,
+			callback:    commandBmap,
+		},
+		"explore": {
+			name:        "explore",
+			description: "Display pokemon in location",
+			callback:    commandExplore,
 		},
 	}
 }
